@@ -1,0 +1,16 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "gibby"
+version = "0.0.0"
+description = "Gibby, powered by Gibson — engineering bootstrap"
+requires-python = ">=3.10"
+dependencies = []
+
+[project.scripts]
+gibby = "gibby.cli:main"
+
+[tool.setuptools]
+packages = ["gibby"]
