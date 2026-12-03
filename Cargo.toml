@@ -1,0 +1,21 @@
+[package]
+name = "gibby"
+version = "0.0.0"
+edition = "2021"
+rust-version = "1.85"
+description = "Gibby, powered by Gibson — native terminal host"
+repository = "https://github.com/femboy2112/gibby"
+publish = false
+
+[features]
+default = ["desktop"]
+desktop = ["dep:vte4"]
+
+[dependencies]
+gibson = { package = "libgibson", git = "https://github.com/femboy2112/libgibson", rev = "dd1bac021db19b5e5077b395a59d3be17f958ce9", default-features = false }
+# Replaceable GTK4/VTE host adapter, not a second compositor.
+# The 0.8 line targets GTK4 0.9 / GLib 0.20; use distro VTE 0.76 on Ubuntu 24.04.
+vte4 = { version = "=0.8.0", optional = true }
+
+[profile.dev]
+debug = "line-tables-only"

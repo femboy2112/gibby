@@ -1,4 +1,4 @@
-name: Bootstrap verification
+name: Rust bootstrap verification
 on:
   push:
   pull_request:
@@ -6,20 +6,24 @@ on:
 permissions:
   contents: read
 jobs:
-  headless:
+  rust-headless:
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
-      - run: python3 -m compileall -q gibby tests
-      - run: python3 -m unittest discover -s tests -v
-      - run: python3 -m gibby --version
+      - run: rustup toolchain install 1.85.0 --profile minimal
+      - run: cargo +1.85.0 test --no-default-features
+      - run: cargo +1.85.0 run --no-default-features -- --probe
       - run: python3 -c "import xml.etree.ElementTree as E; E.parse('assets/brand/gibby.svg'); E.parse('assets/brand/gibby-icon.svg')"
-  vte-smoke:
+  rust-vte-smoke:
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 25
+    env:
+      CARGO_BUILD_JOBS: "2"
     steps:
       - uses: actions/checkout@v4
-      - run: sudo apt-get update && sudo apt-get install -y python3-gi gir1.2-gtk-3.0 gir1.2-vte-2.91 xvfb xauth
-      - run: /usr/bin/python3 -m gibby --probe
-      - run: timeout 30s xvfb-run -a /usr/bin/python3 -m gibby --smoke
+      - run: sudo apt-get update && sudo apt-get install -y libgtk-4-dev libvte-2.91-gtk4-dev pkg-config xvfb xauth
+      - run: rustup toolchain install 1.85.0 --profile minimal
+      - run: cargo +1.85.0 build
+      - run: target/debug/gibby --probe
+      - run: GSK_RENDERER=cairo timeout 30s xvfb-run -a target/debug/gibby --smoke

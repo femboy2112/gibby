@@ -1,12 +1,11 @@
-# Bootstrap verification ledger
+# Verification ledger
 
-Date: 2026-12-03. Source: initially empty GitHub remote, owner product direction in LibGibson #477. Working package marker 0.0.0; not released.
+## Historical Python reference — observed
+Exact commit `7ef1393dcb6ae2093f8c5197914f0646507a1da8`, GitHub Actions [47226765089](https://github.com/femboy2112/gibby/actions/runs/47226765089): 13 headless tests passed; GTK 3.24/VTE 0.76 probe; Xvfb real PTY child exit=23 expected=23. The code is archived under reference/python. This is baseline evidence, not evidence of the Rust port.
 
-- Repo bootstrap: commits and exact-head readback are publication checks only.
-- Candidate: Python host-local attachment state model, CLI shell selection, real GTK3/VTE reference host, SVG identity and CI recipe.
-- Headless suite: 9 attachment and 4 CLI tests authored; consult exact-head CI or local test receipt for execution status.
-- GUI smoke: real VTE controlling PTY child exit code probe under Xvfb; authored, initially UNVERIFIED. This measures spawn/exit only, not display accuracy, full terminal conformance or job control.
-- Physical window tests, MATE/Wayland, native LibGibson composition, native attachment, performance, actual shell/history preservation and daily-driver acceptance: UNVERIFIED or unimplemented.
-- Runtime environment for bootstrap author lacks Rust, GTK/VTE Python bindings and direct GitHub network from the local container; GitHub connector can publish/read code. No fabricated runs.
+## Rust bootstrap — candidate
+Owner selected Rust. Direct LibGibson v0.9.2 pin `dd1bac021db19b5e5077b395a59d3be17f958ce9`, Rust desktop feature backed by GTK4/VTE Rust bindings. Headless CLI, lifecycle, stale/forged/cross-tab/epoch tests and actual Gibson pixel-plane oracle authored. GTK4 smoke uses a real child, checks both stdin/stdout are terminals and exit 23. Consult exact-head Rust CI; no execution claim from authorship.
 
-Use exact commit SHA, environment/dependency versions, commands, exit codes and raw evidence for every qualification. CI green is not physical compositor acceptance. A passing Slot test is not a security certification. Treat failure observations and missing probes independently.
+Local author environment: no cargo/rustc or GTK4/VTE development packages. Hosted CI is the executable probe; capture actual outcomes before claiming qualification. Cargo.lock not yet generated/committed. Rust 1.85 is a candidate floor until tests pass.
+
+Still unimplemented/unverified: full LibGibson native compositor, authenticated IPC, same-window attachment and shell restore, physical desktop/Wayland/MATE, terminal compatibility matrix, memory and latency, production security, daily-driver acceptance. A window smoke under Xvfb is not a physical display acceptance or job-control qualification.

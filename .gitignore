@@ -1,3 +1,5 @@
+/target/
+/local-evidence/
 __pycache__/
 *.py[cod]
 .venv/
@@ -5,5 +7,3 @@ build/
 dist/
 *.egg-info/
 .pytest_cache/
-target/
-local-evidence/
