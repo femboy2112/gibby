@@ -1,11 +1,17 @@
 # Verification ledger
 
 ## Historical Python reference — observed
-Exact commit `7ef1393dcb6ae2093f8c5197914f0646507a1da8`, GitHub Actions [47226765089](https://github.com/femboy2112/gibby/actions/runs/47226765089): 13 headless tests passed; GTK 3.24/VTE 0.76 probe; Xvfb real PTY child exit=23 expected=23. The code is archived under reference/python. This is baseline evidence, not evidence of the Rust port.
 
-## Rust bootstrap — candidate
-Owner selected Rust. Direct LibGibson v0.9.2 pin `dd1bac021db19b5e5077b395a59d3be17f958ce9`, Rust desktop feature backed by GTK4/VTE Rust bindings. Headless CLI, lifecycle, stale/forged/cross-tab/epoch tests and actual Gibson pixel-plane oracle authored. GTK4 smoke uses a real child, checks both stdin/stdout are terminals and exit 23. Consult exact-head Rust CI; no execution claim from authorship.
+Exact commit 7ef1393dcb6ae2093f8c5197914f0646507a1da8, [GitHub Actions 47226765089](https://github.com/femboy2112/gibby/actions/runs/47226765089): 13 headless tests passed; GTK 3.24/VTE 0.76 probe; Xvfb real PTY child exit=23 expected=23. Archived under reference/python, not evidence for Rust.
 
-Local author environment: no cargo/rustc or GTK4/VTE development packages. Hosted CI is the executable probe; capture actual outcomes before claiming qualification. Cargo.lock not yet generated/committed. Rust 1.85 is a candidate floor until tests pass.
+## Rust bootstrap — observed at exact historical head
 
-Still unimplemented/unverified: full LibGibson native compositor, authenticated IPC, same-window attachment and shell restore, physical desktop/Wayland/MATE, terminal compatibility matrix, memory and latency, production security, daily-driver acceptance. A window smoke under Xvfb is not a physical display acceptance or job-control qualification.
+Commit d14db497d8b15e191698a75eeea941ef6a26e429, [GitHub Actions 47227909979](https://github.com/femboy2112/gibby/actions/runs/47227909979): both rust-headless and rust-vte-smoke jobs completed successfully. Inspected job step conclusions: Rust 1.85.0 no-default-features tests and probe, SVG XML parse, desktop build, probe, GSK_RENDERER=cairo real-PTY smoke under Xvfb all succeeded. This is hosted-CI evidence of the bootstrap, not independently rerun here and not native full-window or physical display evidence. Actual LibGibson v0.9.2 pin dd1bac021db19b5e5077b395a59d3be17f958ce9. Cargo.lock still absent at the baseline. Rust 1.85 is qualified only for that bootstrap run, not a stable release contract.
+
+## Owner-approved product contract (2026-12-04)
+
+[1.0 specification](GIBBY_1_0_SPEC.md) and supporting docs reconcile the full-window channel model, Gibson-owned terminal glyph rendering, professional cinematic style, real Bash with sane optional shell integration, and resolution independence. No Rust runtime or dependency changes in this documentation/branding revision. No new implementation/1.0 claims.
+
+Brand SVG: locally rendered the revised vector at 740 and 320 px widths with Inkscape/DejaVu Sans; XML parsed. Inkscape reported wordmark bbox x=127.055..324.434, y=34.3359..100.6757; byline x=130.981..287.554, y=111.578..119.14148; manifesto x=71.6899..328.0849, y=159.962..176.0001; tagline x=110.685..289.162, y=193.867..205.2122, all within 400 × 235 viewBox. Wordmark descenders do not overlap byline; rendered 740 px preview visually checked. Font fallback across all platforms remains unqualified; source is editable SVG. Prior artwork retained in Git history.
+
+Open gates: native LibGibson compositor, semantic VT access and Gibson-owned glyph renderer, native application SDK, authenticated IPC, full-window switching/return, actual shell and layout preservation, physical X11/Wayland/MATE, terminal interoperability, accessibility, memory/latency, hostile-input security, daily-driver UX, packaging, dependency/license audit and owner live acceptance. Use the exact release matrix in section 11 of the spec. Do not treat docs or a headless screenshot as runtime evidence.

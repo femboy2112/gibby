@@ -1,26 +1,27 @@
 # Gibby roadmap
 
-**Defining goal:** a general-purpose terminal emulator that can host Gibson-native graphical applications inside the very same window/tab.
+**FREE THE TERMINAL. HACK THE PLANET.**
 
-Upstream product record: [#477](https://github.com/femboy2112/libgibson/issues/477). Native compositor and minimal same-window hosting remain first-order upstream priorities [#475](https://github.com/femboy2112/libgibson/issues/475); full Gibby product polish is independent and must not delay the current consumer RC train.
+The owner-approved [Gibby 1.0 specification](docs/GIBBY_1_0_SPEC.md) is the normative release contract (2026-12-04). This roadmap supersedes the earlier G0–G4 product ordering. The 1.0 requirements are not optional feature suggestions.
 
-| Gate | Deliverable | Evidence required |
+| Gate / working milestone | Deliverable | Evidence |
 |---|---|---|
-| G0 | Reference host + architecture + branding | Real shell spawn probe, local lifecycle tests, dependency audit, exact baseline |
-| G1 | Real terminal | Job control, shell/TUI/editor/pager, ANSI/Unicode, scrollback, clipboard, resize and error paths |
-| G2 | Same-tab Gibson-native app | Original shell/PTY retained, no extra window, source-resolution compositor, focus, typed events, crash recovery, two tabs |
-| G3 | Daily driver | Tabs/splits, profiles, shortcuts, command palette, search, theming, installation and accessibility |
-| G4 | Spectacular graphical world | GPU/software parity, restrained defaults, optional CRT/particles/shaders/instruments, 3D scenes, custom layers and motion |
+| G0 / 0.1 | Pixel sovereignty: LibGibson native compositor, native text and resolution-independent surface | Actual drawable window, physical pixel/alpha and resize oracles; software path; reconcile #475/#439 |
+| G1 / 0.2 | The real terminal: PTY + VT semantics projected by Gibson | Semantic-state access spike, real shell/job control, editors/pagers/mux/SSH, Unicode/VT, glyph alignment, history; compare transitional VTE baseline |
+| G2 / 0.3 | The channel: same-window full-client transformation, switching and restoration | Full-window launch from split pane, no extra top-level, exact original PTY/shell/layout/history, focus and failure tests |
+| G3 / 0.4 | The application: versioned generic SDK, authenticated host and synthetic consumer | Native text, instrument and animated 3D scene; typed input, origin binding, fallback, adversarial tests |
+| G4 / 0.5 | The motorcycle: daily-driver features and signature aesthetic | Tabs, panes, windows, palette/switcher, profiles/settings/TOML, shell integration, themes, accessibility |
+| G5 / 0.9 | Release refinement and qualification | Frozen measured resource budgets, endurance, hostile-input suite, software path, physical desktop matrix, package/rollback, license audit |
+| G6 / 1.0 | Gibby | Exact-candidate acceptance matrix and live owner acceptance, not a feature-count or screenshot gate |
 
-## Cross-cutting release blockers
+Working version labels are milestones, not promised tags or a required release for every row. G0 and G1 may proceed in parallel; keep the VTE bootstrap runnable and qualified as a behavioral reference but do not ship it as Gibby 1.0's final renderer. The current pin and 0.0.0 are engineering state. Do not bump versions or tag without explicit release authorization.
 
-- Native 1920×1080 progressive reference (not a resolution cap), HiDPI and resize; real window/operator gate plus offscreen captures, font and source-pixel fidelity oracles.
-- Ordinary terminal functionality remains first-class; correct VT profile, real shell, actual applications, remote SSH fallback, keyboard workflows, bounded history, no implicit global input.
-- Same-window/tab identity, no hidden second top-level window, exact original shell/scrollback on restore; negative controls for wrong tab, replay, cancellation and disconnect.
-- Baseline-driven latency, idle work, CPU/RSS/VRAM, swap and inference contention; degrade ambient graphics before text/input/cancel.
-- Local security/IPC and hostile terminal output review; least privilege, no remote authority from bytes, no automatic default emulator changes.
-- Explicit versioned upstream pins and separate physical X11/Wayland/desktop qualification.
+## Coordination and dependency gates
 
-## Release discipline
+[LibGibson #475](https://github.com/femboy2112/libgibson/issues/475) / [#439](https://github.com/femboy2112/libgibson/pull/439) define upstream native presentation work; [#477](https://github.com/femboy2112/libgibson/issues/477) is the original product record; [#476](https://github.com/femboy2112/libgibson/pull/476) is the earlier release roadmap. Reconcile the newer Gibby full-window/pixel sovereignty requirements when upstream work is planned. No duplicate renderer or consumer-specific protocol. Keep current downstream RCs independent of full Gibby productization.
 
-Do not count roadmap entries as implemented. No fixed release date or public v1.0 promise. First useful candidate must be genuinely usable. Future native work is gated on the upstream compositor contract; no duplicate renderer. Owner confirms license, final version and release.
+Parallelize stable lanes after freezing contracts. First discriminator: compare feasible VT engine semantic access and native embedding strategies with executable probes; record exact versions, failures and alternatives. Use actual upstream compositor integration, not an unrelated graphical mock. Maintain baseline and negative controls. All gates in the normative spec must pass; no undocumented deferral of mandatory work. Post-1.0 scope is specified there.
+
+## Status
+
+Rust bootstrap CI passed on d14db497d8b15e191698a75eeea941ef6a26e429. Full Gibson-owned terminal rendering, native compositor and authenticated attachment are still blockers. See [verification ledger](docs/VERIFICATION.md). No release date promised.

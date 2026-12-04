@@ -1,10 +1,10 @@
 # Canonical identity
 
-Owner approved the lavender terminal-prompt mark, white lowercase **gibby**, uppercase lavender **POWERED BY GIBSON**, and tagline on 2026-12-03.
+Owner-approved update 2026-12-04: lavender terminal-prompt mark, white lowercase **gibby**, lavender uppercase **POWERED BY GIBSON**, dark navy field, and new manifesto.
 
-- [gibby.svg](gibby.svg): scalable reconstruction of the approved logo card, used in the repository README. It intentionally uses the original flat dark card rather than the later generated gradient poster.
-- [gibby-icon.svg](gibby-icon.svg): prompt-only application icon.
-- Palette: #10131b navy, #a78bfa lavender, #f0edf8 white, #b5b1c2 muted text.
-- Tagline: Terminal heritage. Unrestricted graphical expression.
+- [gibby.svg](gibby.svg): canonical scalable logo card; revised wordmark/byline spacing and padded 400 × 235 viewBox so descenders and motto do not clip. Editable vector. Prior [2026-12-03 card](https://github.com/femboy2112/gibby/blob/d14db497d8b15e191698a75eeea941ef6a26e429/assets/brand/gibby.svg) remains in Git history.
+- [gibby-icon.svg](gibby-icon.svg): unchanged prompt-only application icon.
+- Palette: #10131b navy, #a78bfa lavender, #f1edf9 wordmark, #e9e4f7 manifesto, #343044 border/divider.
+- Manifesto: **FREE THE TERMINAL. HACK THE PLANET.**
 
-Keep the approved mark recognizable at small sizes, provide light/monochrome variants only if needed, and do not change the name or core symbol without owner direction. The original raster poster is not checked in; these are editable SVG source assets, not pixel-exact copies of that poster. Glyph outline freezing and rendered multi-size approval remain open.
+Keep the approved mark recognizable at small sizes. Local render and bounding-box receipt in [verification ledger](../../docs/VERIFICATION.md); cross-platform fallback font rendering and eventual glyph outline freeze remain separate qualification. No new name or core-symbol change without owner direction.
