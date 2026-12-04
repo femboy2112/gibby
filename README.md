@@ -65,6 +65,6 @@ GSK_RENDERER=cairo xvfb-run -a target/debug/gibby --smoke
 - [Engineering charter](AGENTS.md) · [Security](SECURITY.md) · [Verification](docs/VERIFICATION.md) · [Brand assets](assets/brand/README.md)
 - Upstream: [LibGibson #475](https://github.com/femboy2112/libgibson/issues/475), [#476](https://github.com/femboy2112/libgibson/pull/476), [#439](https://github.com/femboy2112/libgibson/pull/439), [#477](https://github.com/femboy2112/libgibson/issues/477).
 
-License choice and first release remain pending separate owner approval. Commit verified Cargo.lock before a distribution candidate. No tag, default-terminal registration, or public API stability promise exists.
+[Release contract](docs/RELEASE_CONTRACT.md) · [Release procedure](docs/RELEASING.md) · [Broadcast naming](docs/RELEASE_NAMES.md). Routine qualified 0.x releases are delegated to the autonomous coordinator and automatic publisher. License/distribution approval is still a hard hold; 1.0 promotion is separate. No default-terminal registration or stable API promise before qualification.
 
 **FREE THE TERMINAL. HACK THE PLANET.**

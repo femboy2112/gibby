@@ -5,7 +5,7 @@ fn help_version_and_probe_work_without_display() {
     let binary = env!("CARGO_BIN_EXE_gibby");
     for (arg, expected) in [
         ("--help", "Usage: gibby"),
-        ("--version", "gibby 0.0.0"),
+        ("--version", concat!("gibby ", env!("CARGO_PKG_VERSION"))),
         ("--probe", "LibGibson v0.9.2 raster 96x64 (18432 bytes)"),
     ] {
         let output = Command::new(binary)

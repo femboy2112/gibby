@@ -14,7 +14,7 @@ The owner-approved [Gibby 1.0 specification](docs/GIBBY_1_0_SPEC.md) is the norm
 | G5 / 0.9 | Release refinement and qualification | Frozen measured resource budgets, endurance, hostile-input suite, software path, physical desktop matrix, package/rollback, license audit |
 | G6 / 1.0 | Gibby | Exact-candidate acceptance matrix and live owner acceptance, not a feature-count or screenshot gate |
 
-Working version labels are milestones, not promised tags or a required release for every row. G0 and G1 may proceed in parallel; keep the VTE bootstrap runnable and qualified as a behavioral reference but do not ship it as Gibby 1.0's final renderer. The current pin and 0.0.0 are engineering state. Do not bump versions or tag without explicit release authorization.
+Working version labels are milestones, not promised tags or a required release for every row. G0 and G1 may proceed in parallel; keep the VTE bootstrap runnable and qualified as a behavioral reference but do not ship it as Gibby 1.0's final renderer. The current pin and 0.0.0 are engineering state. Follow [release contract](docs/RELEASE_CONTRACT.md): autonomous qualified 0.x checkpoints, including 0.0.x before G0; no stable 1.0 or distribution-hold override without owner approval.
 
 ## Coordination and dependency gates
 

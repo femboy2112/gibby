@@ -12,6 +12,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: rustup toolchain install 1.85.0 --profile minimal
+      - run: python3 -m unittest discover -s scripts/release -p 'test_*.py'
       - run: cargo +1.85.0 test --no-default-features
       - run: cargo +1.85.0 run --no-default-features -- --probe
       - run: python3 -c "import xml.etree.ElementTree as E; E.parse('assets/brand/gibby.svg'); E.parse('assets/brand/gibby-icon.svg')"

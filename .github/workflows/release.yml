@@ -1,0 +1,178 @@
+name: Broadcast release
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: gibby-broadcast-main
+  cancel-in-progress: false
+
+jobs:
+  qualify:
+    if: github.ref == 'refs/heads/main' && github.event.repository.fork == false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    outputs:
+      version: ${{ steps.plan.outputs.version }}
+      tag: ${{ steps.plan.outputs.tag }}
+      title: ${{ steps.plan.outputs.title }}
+      eligible: ${{ steps.plan.outputs.eligible }}
+      build: ${{ steps.plan.outputs.build }}
+    env:
+      CARGO_BUILD_JOBS: "2"
+      CARGO_INCREMENTAL: "0"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Tooling tests and exact candidate plan
+        id: plan
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m unittest discover -s scripts/release -p 'test_*.py'
+          python3 scripts/release/release.py inspect > "$RUNNER_TEMP/plan"
+          cat "$RUNNER_TEMP/plan" >> "$GITHUB_OUTPUT"
+          cat "$RUNNER_TEMP/plan"
+          candidate=$(sed -n 's/^candidate=//p' "$RUNNER_TEMP/plan")
+          tag=$(sed -n 's/^tag=//p' "$RUNNER_TEMP/plan")
+          if [[ "$candidate" != true ]]; then
+            echo "build=false" >> "$GITHUB_OUTPUT"
+          elif git show-ref --verify --quiet "refs/tags/$tag" &&
+               [[ $(git rev-list -n 1 "$tag") != "$GITHUB_SHA" ]]; then
+            echo "Already-tagged version at a different SHA; prepare next version, never retag."
+            echo "build=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "build=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Install qualified build tools
+        if: steps.plan.outputs.build == 'true'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libgtk-4-dev libvte-2.91-gtk4-dev pkg-config xvfb xauth
+          rustup toolchain install 1.85.0 --profile minimal --component rustfmt,clippy
+          rustup toolchain install stable --profile minimal
+      - name: Exact candidate baseline
+        if: steps.plan.outputs.build == 'true'
+        env:
+          VERSION: ${{ steps.plan.outputs.version }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test -z "$(git status --porcelain)"
+          cargo +1.85.0 fmt --all -- --check
+          cargo +1.85.0 check --locked --all-targets
+          cargo +1.85.0 clippy --locked --all-targets -- -D warnings
+          cargo +1.85.0 test --locked --all-targets --no-default-features
+          cargo +1.85.0 test --locked --all-targets
+          cargo +stable test --locked --all-targets
+          cargo +1.85.0 build --locked --release
+          test "$(target/release/gibby --version)" = "gibby $VERSION"
+          target/release/gibby --probe
+          GSK_RENDERER=cairo timeout 30s xvfb-run -a target/release/gibby --smoke
+          test -z "$(git status --porcelain)"
+      - name: Package verified candidate
+        if: steps.plan.outputs.build == 'true' && steps.plan.outputs.eligible == 'true'
+        env:
+          VERSION: ${{ steps.plan.outputs.version }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/broadcast/package" "$RUNNER_TEMP/broadcast/assets"
+          pkg="$RUNNER_TEMP/broadcast/package"
+          assets="$RUNNER_TEMP/broadcast/assets"
+          install -m 755 target/release/gibby "$pkg/gibby"
+          cp README.md LICENSE THIRD-PARTY-NOTICES.md "$pkg/"
+          for file in LICENSE-*; do [[ ! -f "$file" ]] || cp "$file" "$pkg/"; done
+          cp assets/brand/gibby-icon.svg "$pkg/"
+          python3 scripts/release/release.py notes > "$pkg/RELEASE_NOTES.md"
+          {
+            printf 'version=%s\ncommit=%s\ntarget=linux-x86_64\n' "$VERSION" "$GITHUB_SHA"
+            rustc +1.85.0 -Vv
+            rustc +stable -Vv
+            cargo +1.85.0 -V
+            grep '^gibson = ' Cargo.toml || true
+            printf 'Automated gate: format, check, clippy, locked headless and desktop tests, stable tests, release build, version/probe, Xvfb PTY smoke PASS.\n'
+            printf 'Not a physical desktop, production security or full 1.0 certification. See versioned scope/evidence/limitations.\n'
+          } > "$pkg/RECEIPT.txt"
+          cp "$pkg/RECEIPT.txt" "$assets/"
+          cp "$pkg/RELEASE_NOTES.md" "$assets/"
+          tar -C "$pkg" -czf "$assets/gibby-v$VERSION-linux-x86_64.tar.gz" .
+          (cd "$assets"; sha256sum "gibby-v$VERSION-linux-x86_64.tar.gz" RECEIPT.txt RELEASE_NOTES.md > SHA256SUMS)
+      - uses: actions/upload-artifact@v4
+        if: steps.plan.outputs.build == 'true' && steps.plan.outputs.eligible == 'true'
+        with:
+          name: qualified-broadcast
+          path: ${{ runner.temp }}/broadcast/assets/
+          if-no-files-found: error
+          retention-days: 7
+
+  publish:
+    needs: qualify
+    if: needs.qualify.outputs.build == 'true' && needs.qualify.outputs.eligible == 'true' && github.ref == 'refs/heads/main' && github.event.repository.fork == false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+      - uses: actions/download-artifact@v4
+        with:
+          name: qualified-broadcast
+          path: ${{ runner.temp }}/broadcast-assets
+      - name: Publish immutable engineering prerelease
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.qualify.outputs.version }}
+          TAG: ${{ needs.qualify.outputs.tag }}
+          TITLE: ${{ needs.qualify.outputs.title }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          # No build/dependency execution in this write-credential job.
+          [[ "$TAG" = "v$VERSION" && "$VERSION" =~ ^0\.[0-9]+\.[0-9]+(-(alpha|rc)\.[0-9]+)?$ ]]
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          current=$(git ls-remote origin refs/heads/main | cut -f1)
+          if [[ "$current" != "$GITHUB_SHA" ]]; then
+            echo "Main moved: superseded candidate, not publishing."
+            exit 0
+          fi
+          assets="$RUNNER_TEMP/broadcast-assets"
+          archive="$assets/gibby-v$VERSION-linux-x86_64.tar.gz"
+          (cd "$assets"; sha256sum --check SHA256SUMS)
+          grep -Fx "commit=$GITHUB_SHA" "$assets/RECEIPT.txt"
+          grep -Fx "version=$VERSION" "$assets/RECEIPT.txt"
+          if git show-ref --verify --quiet "refs/tags/$TAG"; then
+            test "$(git cat-file -t "$TAG")" = tag
+            test "$(git rev-list -n 1 "$TAG")" = "$GITHUB_SHA"
+          else
+            git config user.name 'gibby-release[bot]'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            git tag -a "$TAG" -m "$TITLE" "$GITHUB_SHA"
+            git push origin "refs/tags/$TAG"
+          fi
+          # Never mutate a published release, even on rerun.
+          if draft=$(gh release view "$TAG" --json isDraft --jq .isDraft); then
+            if [[ "$draft" == false ]]; then
+              echo "Already published; immutable."
+              exit 0
+            fi
+            test "$draft" = true
+          else
+            gh release create "$TAG" --verify-tag --draft --prerelease --title "$TITLE" --notes-file "$assets/RELEASE_NOTES.md"
+          fi
+          # Replacement is allowed only while still an unpublished draft.
+          test "$(gh release view "$TAG" --json isDraft --jq .isDraft)" = true
+          gh release upload "$TAG" "$archive" "$assets/SHA256SUMS" "$assets/RECEIPT.txt" "$assets/RELEASE_NOTES.md" --clobber
+          gh release edit "$TAG" --draft=false --prerelease --latest=false
+          gh release view "$TAG" --json url,isDraft,isPrerelease,tagName,assets
