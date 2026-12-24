@@ -75,8 +75,16 @@ impl Window {
         self.visible(queued) && x < queued.geometry.width && y < queued.geometry.height
     }
 
+    fn return_to_terminal(&mut self) {
+        self.selected = None;
+    }
+
     fn disconnect(&mut self, origin: usize, lease: &Lease) -> bool {
-        if !self.origins[origin].finish(lease) {
+        if !self
+            .origins
+            .get_mut(origin)
+            .is_some_and(|slot| slot.finish(lease))
+        {
             return false;
         }
         if self.selected.as_ref().is_some_and(|v| v.origin == origin) {
@@ -114,6 +122,21 @@ fn two_live_origins_cannot_both_drive_the_window() {
     // Asynchronous invalidation before the window handles its own close event.
     w.origins[0].restore();
     assert!(!w.visible(&current));
+}
+
+#[test]
+fn terminal_return_hides_without_revoking() {
+    let mut w = Window::new();
+    let a = w.attach(0);
+    let old = w.show(0, &a, ODD).unwrap();
+    assert!(!w.disconnect(usize::MAX, &a));
+    assert!(w.show(usize::MAX, &a, ODD).is_none());
+    assert!(w.visible(&old));
+    w.return_to_terminal();
+    assert!(!w.visible(&old) && !w.pointer(&old, 0, 0));
+    assert!(w.origins[0].accepts_frame(&a));
+    let again = w.show(0, &a, ODD).unwrap();
+    assert!(w.visible(&again) && !w.visible(&old));
 }
 
 #[test]
