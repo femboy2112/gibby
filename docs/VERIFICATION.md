@@ -19,3 +19,32 @@ Open gates: native LibGibson compositor, semantic VT access and Gibson-owned gly
 ## Release automation — candidate (2026-12-04)
 
 Specification/branding commit f0b916aa10ab657df9605997124d011d2cc20293: [CI 47289380370](https://github.com/femboy2112/gibby/actions/runs/47289380370) completed successfully. Release contract, Broadcast Standard, preparation tooling, unit fixtures and trusted-main publish workflow added in the next revision. No public release claim; 0.0.0 remains sentinel and license/distribution hold is active. Rust release tooling and publication path require exact-head CI and a real qualified locked candidate; connector authoring environment has no cargo/network access to execute a build. Do not count a skipped publisher as a publication test.
+
+## G2 experiment · selected window and geometry
+
+[Specification §4](GIBBY_1_0_SPEC.md#4-channel-model--like-a-television-changing-channels) · [Test fixture](../src/window_selection_probe.rs)
+
+**REFUTED.** Per-origin lease acceptance alone cannot determine which native channel owns the drawable area. With two active origins each `Slot` accepts its own frame. Selection plus lease equality also fails when the operator switches A → B → A and an old A event arrives. Matching geometry alone misses resize and scale round trips.
+
+**OBSERVED.** On branch `research/g2-window-selection-probe`, the baseline `2a6d95490c036e25a5375d87d4df1dcb99126440` passed ten standalone slot tests. The test-only model in `3b7a173e5ccddd634d6d2ff5d7e804f5f856e0f4` and `d4d92bea6ab1b094a562c0a412b45cdcb428f531` passed all fifteen at the latter revision on Linux with rustc 1.85.1. It uses the existing Rust slot and lease checks. The model stores one selected origin per window and stamps pending work with a checked mapping generation. Returning to the terminal hides a native channel while preserving its attachment. A delayed disconnect for an older lease cannot dismiss a replacement.
+
+~~~sh
+mkdir -p local-evidence
+rustc --edition 2021 -D warnings --test src/attachment.rs -o local-evidence/window-probe
+local-evidence/window-probe --test-threads 1
+rustfmt --edition 2021 --check src/window_selection_probe.rs
+~~~
+
+Five independent edits to temporary copies each compiled and then failed assertions under the same standalone test command.
+
+| Mutation | Failing tests |
+| --- | ---: |
+| Ignore selected view and use the slot alone | 4 |
+| Stamp every view with generation zero | 3 |
+| Include the pixel at x = width | 1 |
+| Skip the live slot check at dispatch | 1 |
+| Wrap the mapping counter at exhaustion | 1 |
+
+**UNVERIFIED.** This is a synthetic host-state experiment with trusted serialized transitions. It creates no window, peer, PTY, input queue or renderer. No runtime path adopts this policy. The probe covers half-open pointer coordinates at 2003 × 1127, resize and scale changes. It supplies no physical pixel evidence. The locked offline Cargo baseline could not fetch the uncached pinned renderer. The baseline has no committed lockfile. Workspace formatting reports existing differences in attachment and desktop source, unchanged by this probe. The new test file passes rustfmt.
+
+Next compare these transitions with a real two-pane host. Queue a frame and captured pointer before a resize, switch away and return, then drain both and require rejection. Check protected recovery and actual shell, scrollback, focus and workspace preservation on the same native window. Keep those gates open until the host exists.
