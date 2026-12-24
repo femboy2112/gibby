@@ -203,3 +203,7 @@ mod tests {
         assert_eq!(s.mode(), Mode::Terminal);
     }
 }
+
+#[cfg(test)]
+#[path = "window_selection_probe.rs"]
+mod window_selection_probe;
